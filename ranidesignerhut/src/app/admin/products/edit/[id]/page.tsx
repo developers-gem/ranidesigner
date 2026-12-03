@@ -270,7 +270,7 @@ export default function EditProduct() {
               <span className="text-sm font-medium">
                 {uploadingImage ? "Uploading image..." : "Click to upload an image"}
               </span>
-              <span className="text-xs text-gray-500 mt-1">PNG, JPG, WEBP up to 5MB</span>
+              <span className="text-xs text-gray-500 mt-1">PNG, JPG, WEBP up to 10MB</span>
               <input
                 type="file"
                 accept="image/*"

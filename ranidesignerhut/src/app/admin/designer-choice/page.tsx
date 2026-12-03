@@ -9,6 +9,7 @@ export default function DesignerChoicePage() {
   const [name, setName] = useState("");
   const [image, setImage] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   useEffect(() => {
     fetchDesignerChoices();
@@ -22,19 +23,34 @@ export default function DesignerChoicePage() {
 
   /* IMAGE UPLOAD */
   const uploadImage = async (e: any) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
     if (!file) return;
 
-    const formData = new FormData();
-    formData.append("file", file);
+    try {
+      setUploadingImage(true);
+      const formData = new FormData();
+      formData.append("file", file);
 
-    const res = await fetch("/api/uploads", {
-      method: "POST",
-      body: formData
-    });
+      const res = await fetch("/api/uploads", {
+        method: "POST",
+        body: formData,
+      });
 
-    const data = await res.json();
-    setImage(data.url);
+      const data = await res.json();
+      if (!res.ok || !data?.url) {
+        toast.error(data?.error || "Image upload failed");
+        return;
+      }
+
+      setImage(data.url);
+      toast.success("Image uploaded!");
+    } catch (err) {
+      console.error(err);
+      toast.error("Error uploading image");
+    } finally {
+      setUploadingImage(false);
+      e.target.value = "";
+    }
   };
 
   /* ADD OR UPDATE */
@@ -137,11 +153,13 @@ export default function DesignerChoicePage() {
 
         <label className="block border-2 border-dashed border-gray-400 p-6 text-center cursor-pointer hover:border-black transition">
           <p className="text-gray-600 font-medium">
-            Click to upload image
+            {uploadingImage ? "Uploading image..." : "Click to upload image"}
           </p>
 
           <input
             type="file"
+            accept="image/*"
+            disabled={uploadingImage}
             onChange={uploadImage}
             className="hidden"
           />

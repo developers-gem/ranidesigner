@@ -11,6 +11,7 @@ export default function CategoriesPage() {
   const [image, setImage] = useState("");
 
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   useEffect(() => {
     fetchCategories();
@@ -24,57 +25,77 @@ export default function CategoriesPage() {
 
   /* IMAGE UPLOAD */
   const uploadImage = async (e: any) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
     if (!file) return;
 
-    const formData = new FormData();
-    formData.append("file", file);
+    try {
+      setUploadingImage(true);
+      const formData = new FormData();
+      formData.append("file", file);
 
-    const res = await fetch("/api/uploads", {
-      method: "POST",
-      body: formData
-    });
+      const res = await fetch("/api/uploads", {
+        method: "POST",
+        body: formData,
+      });
 
-    const data = await res.json();
-    setImage(data.url);
+      const data = await res.json();
+      if (!res.ok || !data?.url) {
+        toast.error(data?.error || "Image upload failed");
+        return;
+      }
+
+      setImage(data.url);
+      toast.success("Image uploaded!");
+    } catch (err) {
+      console.error(err);
+      toast.error("Error uploading image");
+    } finally {
+      setUploadingImage(false);
+      e.target.value = "";
+    }
   };
 
   /* ADD OR UPDATE */
- const handleSubmit = async (e: any) => {
-  e.preventDefault();
+  const handleSubmit = async (e: any) => {
+    e.preventDefault();
 
-  // ✅ VALIDATION
-  if (!name.trim()) {
-    alert("Category name is required");
-    return;
-  }
+    // ✅ VALIDATION
+    if (!name.trim()) {
+      toast.error("Category name is required");
+      return;
+    }
 
-  if (!image) {
-    alert("Please upload an image");
-    return;
-  }
+    if (!image) {
+      toast.error("Please upload an image");
+      return;
+    }
 
-  if (editingId) {
-    await fetch(`/api/categories/${editingId}`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ name, image })
-    });
-  } else {
-    await fetch("/api/categories", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ name, image })
-    });
-  }
+    const res = editingId
+      ? await fetch(`/api/categories/${editingId}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ name, image }),
+        })
+      : await fetch("/api/categories", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ name, image }),
+        });
 
-  resetForm();
-  fetchCategories();
-};
+    const data = await res.json();
+    if (!res.ok) {
+      toast.error(data?.error || "Failed to save category");
+      return;
+    }
+
+    toast.success(editingId ? "Category updated!" : "Category added!");
+    resetForm();
+    fetchCategories();
+  };
 
   /* DELETE */
   const deleteCategory = async (id: string) => {
@@ -126,15 +147,17 @@ export default function CategoriesPage() {
 <label className="block border-2 border-dashed border-gray-400 p-6 text-center cursor-pointer hover:border-black transition">
 
   <p className="text-gray-600 font-medium">
-    Click to upload image
+    {uploadingImage ? "Uploading image..." : "Click to upload image"}
   </p>
 
   <p className="text-sm text-gray-400">
-    JPG, PNG supported
+    JPG, PNG, WEBP supported
   </p>
 
   <input
     type="file"
+    accept="image/*"
+    disabled={uploadingImage}
     onChange={uploadImage}
     className="hidden"
   />

@@ -47,6 +47,14 @@ export default function DashboardPage() {
     );
   }
 
+  const resolveImageSrc = (src?: string) => {
+    if (!src) return "/placeholder.png";
+    if (src.startsWith("http://") || src.startsWith("https://") || src.startsWith("/")) {
+      return src;
+    }
+    return `/uploads/${src}`;
+  };
+
   const topProduct = stats?.topProducts?.[0];
 
   return (
@@ -118,13 +126,7 @@ export default function DashboardPage() {
             <div className="flex items-center gap-4">
 
               <img
-                src={
-                  topProduct?.image
-                    ? topProduct.image.startsWith("/")
-                      ? topProduct.image
-                      : `/uploads/${topProduct.image}`
-                    : "/placeholder.png"
-                }
+                src={resolveImageSrc(topProduct?.image)}
                 className="w-16 h-16 rounded-xl object-cover border shadow-sm"
               />
 
@@ -189,13 +191,7 @@ export default function DashboardPage() {
                     <div className="flex items-center gap-3">
 
                       <img
-                        src={
-                          item?.image
-                            ? item.image.startsWith("/")
-                              ? item.image
-                              : `/uploads/${item.image}`
-                            : "/placeholder.png"
-                        }
+                        src={resolveImageSrc(item?.image)}
                         className="w-10 h-10 rounded-md object-cover border shadow-sm"
                       />
 

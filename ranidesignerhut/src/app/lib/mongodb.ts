@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 
 // Resolve querySrv ECONNREFUSED on networks where local DNS cannot resolve SRV records
 try {
-  dns.setServers(["8.8.8.8", "8.8.4.4"]);
+  dns.setServers(["1.1.1.1", "8.8.8.8", "8.8.4.4"]);
 } catch (error) {
   console.warn("Could not set custom DNS servers:", error);
 }
@@ -30,7 +30,7 @@ export const connectDB = async () => {
     // Ensure DNS servers are applied before connecting
     try {
       dns.setServers(["8.8.8.8", "8.8.4.4"]);
-    } catch {}
+    } catch { }
 
     cached.promise = mongoose
       .connect(MONGODB_URI, {
